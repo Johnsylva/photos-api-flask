@@ -28,7 +28,7 @@ class Photo(db.Model):
       'url': self.url,
       'width': self.width,
       'height': self.height,
-      'created_at': self.created_at.isoformat if self.created_at else None,
+      'created_at': self.created_at.isoformat() if self.created_at else None,
       'updated_at': self.updated_at.isoformat() if self.updated_at else None
     }
   
@@ -49,6 +49,52 @@ def seed_data():
 with app.app_context():
   db.create_all()
   seed_data()
+
+# INDEX - GET /photos
+@app.route('/photos', methods=['GET'])
+def index():
+  photos = Photo.query.all() # Like Photo.all in Rails
+  return jsonify([photo.to_dict() for photo in photos])
+
+
+# CREATE - POST /photos
+@app.route('/photos', methods=['POST'])
+def create():
+  data = request.get_json()  # Like params in Rails
+  photo = Photo(
+    name=data.get('name'),
+    url=data.get('url'),
+    width=data.get('width'),
+    height= data.get('height')
+  )
+  db.session.add(photo)       # Stage for saving
+  db.session.commit()         # Like photo.save in Rails
+  return jsonify(photo.to_dict()), 201
+
+# SHOW - GET /photos/<id>
+@app.route('/photos/<int:id>', methods=['GET'])
+def show(id):
+    photo = Photo.query.get_or_404(id)  # Like Photo.find(id) - auto 404 if not found
+    return jsonify(photo.to_dict())
+
+# UPDATE - PATCH /photos/<id>
+@app.route('/photos/<int:id>', methods=['PATCH'])
+def update(id):
+    photo = Photo.query.get_or_404(id)
+    data = request.get_json()
+    
+    # Only update fields that were sent (like Rails strong params)
+    if 'name' in data:
+        photo.name = data['name']
+    if 'url' in data:
+        photo.url = data['url']
+    if 'width' in data:
+        photo.width = data['width']
+    if 'height' in data:
+        photo.height = data['height']
+    
+    db.session.commit()  # Save changes
+    return jsonify(photo.to_dict())
 
 
 if __name__ == '__main__':
