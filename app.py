@@ -36,5 +36,20 @@ class Photo(db.Model):
 with app.app_context():
   db.create_all()
 
+def seed_data():
+  if Photo.query.count() == 0:
+    photos = [
+            Photo(name="Mountain Lake", url="https://via.placeholder.com/400x300", width=400, height=300),
+            Photo(name="City Skyline", url="https://via.placeholder.com/400x300", width=400, height=300)
+        ]
+    db.session.add_all(photos)
+    db.session.commit()
+    print("Sample photos created!")
+
+with app.app_context():
+  db.create_all()
+  seed_data()
+
+
 if __name__ == '__main__':
   app.run(debug=True, port=5000)
