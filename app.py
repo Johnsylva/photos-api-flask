@@ -96,6 +96,14 @@ def update(id):
     db.session.commit()  # Save changes
     return jsonify(photo.to_dict())
 
+# DESTROY - DELETE /photos/<id>
+@app.route('/photos/<int:id>', methods=['DELETE'])
+def destroy(id):
+    photo = Photo.query.get_or_404(id)
+    db.session.delete(photo)  # Like photo.destroy in Rails
+    db.session.commit()
+    return '', 204  # No content response
+
 
 if __name__ == '__main__':
   app.run(debug=True, port=5000)
